@@ -17,7 +17,8 @@ Content source of truth: the CV in `../CV`, the verified facts and the public Gi
 |---|---|
 | `/` | Redirects to the last chosen language (cookie `ys-locale`), else English |
 | `/en`, `/ar` | Home: hero, about, experience, work, skills, education, leadership, certificates, contact |
-| `/en/work/[slug]`, `/ar/work/[slug]` | Case studies (7) |
+| `/en/work/other-software-projects` (+ `/ar`) | The grouped freelance web projects (Tohfa, Matn, Sheikh Amr Ahmed) |
+| `/en/work/[slug]`, `/ar/work/[slug]` | Flutter case studies (7) |
 | `/sitemap.xml`, `/robots.txt` | SEO, with `hreflang` alternates |
 
 ## Edit the content
@@ -26,7 +27,8 @@ All text lives in data files, never in components:
 
 - `src/content/profile.ts` — name, roles, contacts, social links
 - `src/content/experience.ts`, `leadership.ts`, `education.ts`
-- `src/content/projects.ts` — case studies (features, architecture layers, challenges, results, screenshots)
+- `src/content/projects.ts` — Flutter case studies (features, architecture layers, challenges, results, screenshots)
+- `src/content/showcase.ts` — the grouped "Other software projects" entry and its three websites (facts from each repo)
 - `src/content/certificates.ts` — credentials, IDs, verification vs. source links
 - `src/content/skills.ts` — skills and the evidence each one links to
 - `src/i18n/dictionary.ts` — every UI string in English and Arabic
@@ -39,8 +41,10 @@ Every visible string is `{ en, ar }`. Dates are `"YYYY-MM"` and are formatted pe
   (no facial edits), blurs attendee data in the Turing screenshot, copies the CV PDFs.
 - `scripts/gen-brand-icons.mjs` — extracts the brand marks used on the site (simple-icons, CC0).
 - `scripts/gen-lottie.mjs` — generates the original Lottie files in `src/assets/animations/`.
-- `scripts/og.mjs` — renders the 16 Open Graph cards in `public/og/` with a real browser
-  (`CHROME=/path/to/chrome node scripts/og.mjs`, needs `puppeteer-core`).
+- `scripts/og.mjs` — renders the 18 Open Graph cards in `public/og/` with a real browser
+  (`CHROME=/path/to/chrome node scripts/og.mjs`, needs `puppeteer-core`; `ONLY=name-en,name-ar` for a subset).
+- `scripts/capture-sites.mjs` — captures the real landing pages of the three websites (desktop 1440×900 and
+  mobile 390×844, at 2×) into `public/images/web/` (`CHROME=/path/to/chrome node scripts/capture-sites.mjs`).
 
 ## Run
 

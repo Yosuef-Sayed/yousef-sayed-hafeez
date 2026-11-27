@@ -23,7 +23,8 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
     const q = gsap.utils.selector(el);
     if (reducedMotion()) return;
     const ctx = gsap.context(() => {
-      gsap.set(q(".h-letter"), { yPercent: 115 });
+      // start below the mask's extended ink window (see .ink-mask in globals.css)
+      gsap.set(q(".h-letter"), { yPercent: 150 });
       gsap.set(q(".h-fade"), { opacity: 0, y: 28 });
       gsap.set(q(".h-rule"), { scaleX: 0 });
     }, el);
@@ -64,7 +65,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
 
   const word = (text: string, cls: string) =>
     splitLetters ? (
-      <span className={`inline-flex overflow-hidden pb-[0.08em] ${cls}`} aria-hidden="true">
+      <span className={`ink-mask inline-flex ${cls}`} aria-hidden="true">
         {text.split("").map((ch, i) => (
           <span key={i} className="h-letter inline-block">
             {ch}
@@ -72,7 +73,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
         ))}
       </span>
     ) : (
-      <span className={`inline-block overflow-hidden pb-[0.12em] ${cls}`} aria-hidden="true">
+      <span className={`ink-mask inline-block ${cls}`} aria-hidden="true">
         <span className="h-letter inline-block">{text}</span>
       </span>
     );
@@ -94,7 +95,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
       </div>
 
       <div className="container-x grid min-h-[calc(100svh-12rem)] grid-cols-1 items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-4">
-        <div className="relative z-10 order-2 flex flex-col gap-7 pb-6 lg:order-1 lg:pb-0">
+        <div className="relative z-10 order-2 flex flex-col gap-7 pb-10 lg:order-1 lg:pb-12">
           <p className="h-fade label flex items-center gap-3 text-fg-muted">
             <span className="h-rule inline-block h-px w-10 origin-left bg-amber rtl:origin-right" />
             {dict.hero.eyebrow}
@@ -130,10 +131,16 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
               {dict.hero.explore}
               <Icon name="arrow" size={18} />
             </a>
-            <a href={profile.cv[locale]} download className="btn btn-ghost" data-magnetic>
-              <Icon name="download" size={18} />
-              {dict.hero.download}
-            </a>
+            <span className="inline-flex items-center">
+              <a href={profile.cv[locale]} target="_blank" rel="noopener" className="btn btn-ghost rounded-e-none border-e-0" type="application/pdf">
+                <Icon name="file" size={18} />
+                {dict.hero.viewCv}
+                <span className="sr-only">({dict.a11y.external})</span>
+              </a>
+              <a href={profile.cv[locale]} download className="btn btn-ghost rounded-s-none px-4" aria-label={dict.hero.download} title={dict.hero.download}>
+                <Icon name="download" size={18} />
+              </a>
+            </span>
             <a href="#contact" className="link-underline ms-2 py-2 font-medium text-fg">
               {dict.hero.contact}
             </a>

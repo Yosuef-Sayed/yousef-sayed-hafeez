@@ -29,18 +29,23 @@ export default function Footer({ locale, dict }: { locale: Locale; dict: Diction
           </ul>
         </nav>
         <div className="flex flex-col items-start gap-3">
-          <a href={profile.cv.en} download className="group flex items-center gap-3 text-fg">
-            <span className="grid size-10 place-items-center rounded-full border border-[var(--line-strong)] transition-colors group-hover:border-amber group-hover:text-amber">
-              <Icon name="download" size={16} />
-            </span>
-            {dict.footer.cvEn}
-          </a>
-          <a href={profile.cv.ar} download className="group flex items-center gap-3 text-fg">
-            <span className="grid size-10 place-items-center rounded-full border border-[var(--line-strong)] transition-colors group-hover:border-amber group-hover:text-amber">
-              <Icon name="download" size={16} />
-            </span>
-            {dict.footer.cvAr}
-          </a>
+          {([
+            ["en", profile.cv.en, dict.footer.cvEn],
+            ["ar", profile.cv.ar, dict.footer.cvAr],
+          ] as const).map(([lang, href, text]) => (
+            <div key={lang} className="flex items-center gap-2">
+              <a href={href} target="_blank" rel="noopener" type="application/pdf" hrefLang={lang} className="group flex items-center gap-3 text-fg">
+                <span className="grid size-10 place-items-center rounded-full border border-[var(--line-strong)] transition-colors group-hover:border-amber group-hover:text-amber">
+                  <Icon name="file" size={16} />
+                </span>
+                <span className="link-underline">{text}</span>
+                <span className="sr-only">({dict.a11y.external})</span>
+              </a>
+              <a href={href} download className="grid size-8 place-items-center rounded-full text-fg-faint transition-colors hover:text-amber" aria-label={`${dict.hero.download} — ${text}`} title={dict.hero.download}>
+                <Icon name="download" size={15} />
+              </a>
+            </div>
+          ))}
           <a href="#top" className="mt-4 flex items-center gap-2 text-sm text-fg-muted hover:text-amber" data-no-transition>
             <Icon name="arrowUp" size={16} />
             {dict.a11y.backToTop}

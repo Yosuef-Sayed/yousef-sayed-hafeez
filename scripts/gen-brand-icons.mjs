@@ -10,6 +10,9 @@ const pick = {
   scikitlearn: 'siScikitlearn', javascript: 'siJavascript', cplusplus: 'siCplusplus', openjdk: 'siOpenjdk',
   mysql: 'siMysql', sqlite: 'siSqlite', postgresql: 'siPostgresql', gemini: 'siGooglegemini',
   githubpages: 'siGithubpages', googledrive: 'siGoogledrive', netlify: 'siNetlify',
+  react: 'siReact', typescript: 'siTypescript', vite: 'siVite', tailwindcss: 'siTailwindcss', vercel: 'siVercel',
+  reactrouter: 'siReactrouter', radixui: 'siRadixui', shadcnui: 'siShadcnui', i18next: 'siI18next', youtube: 'siYoutube',
+  paypal: 'siPaypal', buymeacoffee: 'siBuymeacoffee',
 };
 const out = {};
 for (const [k, name] of Object.entries(pick)) {

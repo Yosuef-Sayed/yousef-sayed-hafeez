@@ -33,7 +33,10 @@ export function scrollToTarget(target: string | HTMLElement | number, immediate 
   const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
   if (el === null) return;
   if (lenis) {
-    lenis.scrollTo(el as HTMLElement | number, { offset: typeof el === "number" ? 0 : -16, duration: immediate ? 0 : 1.6, immediate });
+    // `force`: an immediate jump must also work while Lenis is stopped (the page
+    // transition curtain stops it), otherwise the new page keeps the old scroll.
+    lenis.scrollTo(el as HTMLElement | number, { offset: typeof el === "number" ? 0 : -16, duration: immediate ? 0 : 1.6, immediate, force: immediate });
+    if (immediate && typeof el === "number") window.scrollTo(0, el);
   } else if (typeof el === "number") {
     window.scrollTo({ top: el, behavior: immediate || reducedMotion() ? "auto" : "smooth" });
   } else {

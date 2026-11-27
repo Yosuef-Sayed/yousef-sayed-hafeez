@@ -5,6 +5,8 @@ import { LOCALES, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { formatRange } from "@/i18n/format";
 import { getProject, projects, type ProjectLink } from "@/content/projects";
+import { showcase } from "@/content/showcase";
+import ShowcaseCase from "@/components/case/ShowcaseCase";
 import { profile } from "@/content/profile";
 import { Lines, Words } from "@/components/motion/Split";
 import Phone from "@/components/ui/Phone";
@@ -16,21 +18,33 @@ import CliDemo from "@/components/case/demos/CliDemo";
 import ScannerDemo from "@/components/case/demos/ScannerDemo";
 
 export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => projects.map((p) => ({ locale, slug: p.slug })));
+  return LOCALES.flatMap((locale) => [showcase.slug, ...projects.map((p) => p.slug)].map((slug) => ({ locale, slug })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/work/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
+  if (!hasLocale(locale)) return {};
+  const alternates = {
+    canonical: `/${locale}/work/${slug}`,
+    languages: { en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, "x-default": `/en/work/${slug}` },
+  };
+  if (slug === showcase.slug) {
+    const title = `${showcase.name[locale]} — ${showcase.kind[locale]}`;
+    return {
+      title: showcase.name[locale],
+      description: showcase.tagline[locale],
+      alternates,
+      openGraph: { type: "article", title, description: showcase.tagline[locale], url: `/${locale}/work/${slug}`, locale: locale === "ar" ? "ar_EG" : "en_US", images: [{ url: `/og/${slug}-${locale}.png`, width: 1200, height: 630, alt: title }] },
+      twitter: { card: "summary_large_image", title, description: showcase.tagline[locale], images: [`/og/${slug}-${locale}.png`] },
+    };
+  }
   const p = getProject(slug);
-  if (!p || !hasLocale(locale)) return {};
+  if (!p) return {};
   const title = `${p.name} — ${p.kind[locale]}`;
   return {
     title: p.name,
     description: p.tagline[locale] + " " + p.summary[locale].split(". ")[0] + ".",
-    alternates: {
-      canonical: `/${locale}/work/${slug}`,
-      languages: { en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, "x-default": `/en/work/${slug}` },
-    },
+    alternates,
     openGraph: {
       type: "article",
       title,
@@ -57,12 +71,17 @@ function LinkButton({ link, locale, primary }: { link: ProjectLink; locale: Loca
 export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[slug]">) {
   const { locale, slug } = await params;
   if (!hasLocale(locale)) notFound();
+  if (slug === showcase.slug) return <ShowcaseCase locale={locale} dict={getDictionary(locale)} />;
   const p = getProject(slug);
   if (!p) notFound();
   const dict = getDictionary(locale);
   const cs = dict.caseStudy;
   const idx = projects.findIndex((x) => x.slug === slug);
-  const next = projects[(idx + 1) % projects.length];
+  // the work order is: showcase, then the apps; after the last app comes the showcase again
+  const nextApp = idx < projects.length - 1 ? projects[idx + 1] : null;
+  const next = nextApp
+    ? { href: `/${locale}/work/${nextApp.slug}`, name: nextApp.name, tagline: nextApp.tagline[locale], icon: nextApp.icon }
+    : { href: `/${locale}/work/${showcase.slug}`, name: showcase.name[locale], tagline: showcase.tagline[locale], icon: null };
   const hero = p.shots.slice(0, 3);
 
   const articleLd = {
@@ -325,20 +344,24 @@ export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[s
 
       {/* ── next ── */}
       <section className="relative overflow-hidden bg-ink" aria-label={cs.next}>
-        <a href={`/${locale}/work/${next.slug}`} className="group container-x flex flex-col gap-6 py-24 md:py-32" data-cursor={dict.work.view} data-transition-label={next.name}>
+        <a href={next.href} className="group container-x flex flex-col gap-6 py-24 md:py-32" data-cursor={dict.work.view} data-transition-label={next.name}>
           <span className="label flex items-center gap-3 text-fg-muted">
             {cs.next}
             <Icon name="arrow" size={16} className="text-amber transition-transform duration-500 group-hover:translate-x-2 rtl:group-hover:-translate-x-2" />
           </span>
           <span className="flex items-center gap-6">
-            <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-[1.4rem] bg-ink-3 ring-1 ring-white/10 md:size-28">
-              <Image src={next.icon.src} alt="" width={next.icon.w} height={next.icon.h} sizes="7rem" className={next.icon.wide ? "h-full w-auto max-w-none" : "size-full object-cover"} />
+            <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-[1.4rem] bg-ink-3 text-amber ring-1 ring-white/10 md:size-28">
+              {next.icon ? (
+                <Image src={next.icon.src} alt="" width={next.icon.w} height={next.icon.h} sizes="7rem" className={next.icon.wide ? "h-full w-auto max-w-none" : "size-full object-cover"} />
+              ) : (
+                <Icon name="browser" size={40} />
+              )}
             </span>
             <span className="font-display text-[clamp(2.6rem,8vw,7.5rem)] font-semibold leading-none tracking-[-0.04em] transition-colors duration-500 group-hover:text-amber rtl:tracking-normal">
               <bdi>{next.name}</bdi>
             </span>
           </span>
-          <span className="max-w-xl text-fg-muted">{next.tagline[locale]}</span>
+          <span className="max-w-xl text-fg-muted">{next.tagline}</span>
         </a>
       </section>
     </article>

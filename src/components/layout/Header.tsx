@@ -157,11 +157,15 @@ export default function Header({ locale, dict, cv }: { locale: Locale; dict: Dic
               </a>
               <a
                 href={cv}
-                download
+                target="_blank"
+                rel="noopener"
+                type="application/pdf"
+                title={dict.hero.viewCv}
                 className="hidden h-10 items-center gap-2 rounded-full bg-fg px-4 text-sm font-semibold text-ink transition-colors hover:bg-amber sm:flex"
               >
-                <Icon name="download" size={16} />
+                <Icon name="file" size={16} />
                 {dict.nav.cv}
+                <span className="sr-only">({dict.a11y.external})</span>
               </a>
               <button
                 ref={btnRef}
@@ -200,7 +204,11 @@ export default function Header({ locale, dict, cv }: { locale: Locale; dict: Dic
             ))}
           </ul>
           <div className="flex flex-wrap gap-3">
-            <a href={cv} download className="btn btn-primary">
+            <a href={cv} target="_blank" rel="noopener" type="application/pdf" className="btn btn-primary">
+              <Icon name="file" size={18} /> {dict.hero.viewCv}
+              <span className="sr-only">({dict.a11y.external})</span>
+            </a>
+            <a href={cv} download className="btn btn-ghost">
               <Icon name="download" size={18} /> {dict.hero.download}
             </a>
           </div>

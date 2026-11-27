@@ -6,10 +6,14 @@ import type { BrandKey } from "@/assets/icons/brands";
  * stays on the map but draws no lines — nothing is invented to fill the gap.
  */
 export type EvidenceId =
+  | "tohfa" | "matn" | "sh-amr-ahmed"
   | "quran-ayah-detector" | "edutech" | "turing-registration" | "feather" | "gdg-cic-platform" | "note-it" | "ibwallet"
   | "bookly" | "meeg" | "athathi" | "cls" | "itech" | "nctu" | "gdg-teaching";
 
 export const evidence: Record<EvidenceId, { label: L; kind: "project" | "role" | "learning"; href?: string }> = {
+  tohfa: { label: { en: "Tohfa (web)", ar: "تُحفة (ويب)" }, kind: "project", href: "work/other-software-projects#tohfa" },
+  matn: { label: { en: "Matn (web)", ar: "مَتْن (ويب)" }, kind: "project", href: "work/other-software-projects#matn" },
+  "sh-amr-ahmed": { label: { en: "Sheikh Amr Ahmed (web)", ar: "الشيخ عمرو أحمد (ويب)" }, kind: "project", href: "work/other-software-projects#sh-amr-ahmed" },
   "quran-ayah-detector": { label: { en: "Quran Ayah Detector", ar: "Quran Ayah Detector" }, kind: "project", href: "work/quran-ayah-detector" },
   edutech: { label: { en: "EduTech", ar: "EduTech" }, kind: "project", href: "work/edutech" },
   "turing-registration": { label: { en: "Turing Registration", ar: "Turing Registration" }, kind: "project", href: "work/turing-registration" },
@@ -30,6 +34,9 @@ export type Skill = { name: string; label?: L; brand?: BrandKey; evidence: Evide
 export type SkillGroup = { id: string; title: L; skills: Skill[] };
 
 const FLUTTER_APPS: EvidenceId[] = ["quran-ayah-detector", "edutech", "turing-registration", "feather", "gdg-cic-platform", "note-it", "athathi"];
+/** The freelance websites (package.json / source of each repository). */
+const WEB: EvidenceId[] = ["tohfa", "matn", "sh-amr-ahmed"];
+const WEB_TS: EvidenceId[] = ["tohfa", "matn"];
 
 export const skillGroups: SkillGroup[] = [
   {
@@ -39,7 +46,8 @@ export const skillGroups: SkillGroup[] = [
       { name: "Dart", brand: "dart", evidence: [...FLUTTER_APPS, "bookly"] },
       { name: "Java", brand: "openjdk", evidence: ["itech", "nctu"] },
       { name: "Python", brand: "python", evidence: ["cls"] },
-      { name: "JavaScript", brand: "javascript", evidence: [] },
+      { name: "TypeScript", brand: "typescript", evidence: WEB_TS },
+      { name: "JavaScript", brand: "javascript", evidence: ["sh-amr-ahmed"] },
       { name: "C++", brand: "cplusplus", evidence: [] },
     ],
   },
@@ -52,8 +60,24 @@ export const skillGroups: SkillGroup[] = [
       { name: "Provider", evidence: ["feather", "turing-registration"] },
       { name: "GetX", evidence: ["gdg-cic-platform"] },
       { name: "GoRouter", evidence: ["edutech", "feather", "turing-registration", "bookly"] },
-      { name: "Localization", label: { en: "Localization", ar: "التوطين (Localization)" }, evidence: ["edutech"] },
+      { name: "Localization", label: { en: "Localization", ar: "التوطين (Localization)" }, evidence: ["edutech", "tohfa"] },
       { name: "pub.dev", label: { en: "Package publishing (pub.dev)", ar: "نشر الحزم (pub.dev)" }, brand: "dart", evidence: ["quran-ayah-detector"] },
+    ],
+  },
+  {
+    id: "web",
+    title: { en: "Web Development", ar: "تطوير الويب" },
+    skills: [
+      { name: "React", brand: "react", evidence: WEB },
+      { name: "Vite", brand: "vite", evidence: WEB },
+      { name: "Tailwind CSS", brand: "tailwindcss", evidence: WEB_TS },
+      { name: "React Router", brand: "reactrouter", evidence: WEB_TS },
+      { name: "shadcn/ui · Radix UI", brand: "radixui", evidence: ["tohfa"] },
+      { name: "Zustand", evidence: ["tohfa"] },
+      { name: "Framer Motion", evidence: ["tohfa"] },
+      { name: "i18next", brand: "i18next", evidence: ["tohfa"] },
+      { name: "Recharts", evidence: ["tohfa"] },
+      { name: "Tesseract.js", label: { en: "OCR (Tesseract.js)", ar: "التعرف على النصوص OCR ‏(Tesseract.js)" }, evidence: WEB_TS },
     ],
   },
   {
@@ -65,27 +89,29 @@ export const skillGroups: SkillGroup[] = [
       { name: "Clean Architecture", evidence: ["feather", "bookly"] },
       { name: "MVVM", evidence: ["turing-registration"] },
       { name: "MVC", evidence: ["gdg-cic-platform"] },
-      { name: "Git", brand: "git", evidence: ["quran-ayah-detector", "edutech", "turing-registration", "feather", "bookly"] },
-      { name: "GitHub", brand: "github", evidence: ["quran-ayah-detector", "edutech", "turing-registration", "feather", "note-it", "bookly"] },
+      { name: "Git", brand: "git", evidence: ["quran-ayah-detector", "edutech", "turing-registration", "feather", "bookly", ...WEB] },
+      { name: "GitHub", brand: "github", evidence: ["quran-ayah-detector", "edutech", "turing-registration", "feather", "note-it", "bookly", ...WEB] },
+      { name: "Vercel", brand: "vercel", label: { en: "Vercel (deployment)", ar: "Vercel (النشر)" }, evidence: WEB },
     ],
   },
   {
     id: "backend",
     title: { en: "Backend & Cloud Services", ar: "الواجهات الخلفية والخدمات السحابية" },
     skills: [
-      { name: "Supabase", brand: "supabase", evidence: ["edutech", "note-it"] },
+      { name: "Supabase", brand: "supabase", evidence: ["edutech", "note-it", ...WEB_TS] },
       { name: "Firebase", brand: "firebase", evidence: ["gdg-cic-platform"] },
-      { name: "REST APIs", evidence: ["turing-registration", "feather", "bookly"] },
+      { name: "REST APIs", evidence: ["turing-registration", "feather", "bookly", "sh-amr-ahmed"] },
+      { name: "YouTube Data API", brand: "youtube", evidence: ["sh-amr-ahmed"] },
     ],
   },
   {
     id: "data",
     title: { en: "Databases & Query Languages", ar: "قواعد البيانات ولغات الاستعلام" },
     skills: [
-      { name: "SQL", evidence: ["itech"] },
+      { name: "SQL", evidence: ["itech", "tohfa"] },
       { name: "SQLite", brand: "sqlite", evidence: ["note-it"] },
       { name: "MySQL", brand: "mysql", evidence: ["itech"] },
-      { name: "PostgreSQL", label: { en: "PostgreSQL (via Supabase)", ar: "PostgreSQL (عبر Supabase)" }, brand: "postgresql", evidence: ["edutech"] },
+      { name: "PostgreSQL", label: { en: "PostgreSQL (via Supabase)", ar: "PostgreSQL (عبر Supabase)" }, brand: "postgresql", evidence: ["edutech", ...WEB_TS] },
     ],
   },
   {

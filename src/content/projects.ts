@@ -38,7 +38,7 @@ export const projects: Project[] = [
     start: "2025-11",
     end: "2026-04",
     accent: "#C9A45C",
-    icon: { src: "/images/projects/quran-mark.svg", w: 512, h: 512 },
+    icon: { src: "/images/projects/pubdev-logo.svg", w: 512, h: 512 },
     tagline: {
       en: "Quran pages that know which ayah you touched.",
       ar: "صفحات مصحف تعرف أي آية لمستها.",

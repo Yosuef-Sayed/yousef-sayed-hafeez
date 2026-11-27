@@ -10,6 +10,7 @@ import Education from "@/components/sections/Education";
 import Leadership from "@/components/sections/Leadership";
 import Certificates from "@/components/sections/Certificates";
 import Contact from "@/components/sections/Contact";
+import Support from "@/components/sections/Support";
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -26,6 +27,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <Leadership locale={locale} dict={dict} />
       <Certificates locale={locale} dict={dict} />
       <Contact locale={locale} dict={dict} />
+      <Support dict={dict} />
     </>
   );
 }

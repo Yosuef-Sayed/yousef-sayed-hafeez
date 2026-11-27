@@ -35,7 +35,8 @@ export default function Experience({ locale, dict }: { locale: Locale; dict: Dic
   useEffect(() => {
     const el = root.current!;
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+    // same query as the `pin` variant in globals.css: wide, tall enough, motion allowed
+    mm.add("(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)", () => {
       const t = track.current!;
       const distance = () => Math.max(0, t.scrollWidth - t.clientWidth);
       const tween = gsap.to(t, {
@@ -55,8 +56,10 @@ export default function Experience({ locale, dict }: { locale: Locale; dict: Dic
       });
       // cards lean in as they enter the frame
       t.querySelectorAll<HTMLElement>(".exp-card").forEach((card) => {
+        const strokes = card.querySelectorAll(".draw");
+        if (!strokes.length) return; // project-icon visuals have nothing to draw
         gsap.fromTo(
-          card.querySelectorAll(".draw"),
+          strokes,
           { strokeDasharray: 400, strokeDashoffset: 400 },
           {
             strokeDashoffset: 0,
@@ -68,7 +71,7 @@ export default function Experience({ locale, dict }: { locale: Locale; dict: Dic
       });
       return () => tween.scrollTrigger?.kill();
     });
-    mm.add("(max-width: 1023px), (prefers-reduced-motion: reduce)", () => {
+    mm.add("(max-width: 1023px), (max-height: 759.98px), (prefers-reduced-motion: reduce)", () => {
       if (reducedMotion()) return;
       el.querySelectorAll<HTMLElement>(".exp-card").forEach((card) =>
         gsap.fromTo(card, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, scrollTrigger: { trigger: card, start: "top 88%", once: true } }),
@@ -82,35 +85,37 @@ export default function Experience({ locale, dict }: { locale: Locale; dict: Dic
   }, []);
 
   return (
-    <section ref={root} id="experience" aria-labelledby="experience-title" className="relative bg-ink pt-[var(--spacing-section)] pb-16 lg:pb-0">
+    <section ref={root} id="experience" aria-labelledby="experience-title" className="relative bg-ink pt-[var(--spacing-section)] pb-16 pin:pb-0">
       <div className="container-x">
         <SectionHeader id="experience-title" index={dict.experience.index} label={dict.experience.label} title={dict.experience.title} intro={dict.experience.intro} />
       </div>
 
-      <div className="exp-pin relative mt-14 lg:flex lg:h-[calc(100svh-88px)] lg:flex-col lg:justify-center">
+      <div className="exp-pin relative mt-14 pin:flex pin:h-[calc(100svh-88px)] pin:flex-col pin:justify-center">
         <ol
           ref={track}
-          className="container-x flex flex-col gap-6 lg:max-w-none lg:flex-row lg:gap-8 lg:overflow-visible lg:pe-[30vw]"
+          className="container-x flex flex-col gap-6 unpinned-lg:grid unpinned-lg:grid-cols-2 pin:max-w-none pin:flex-row pin:gap-8 pin:overflow-visible pin:pe-[30vw]"
           style={{ paddingInlineStart: "max(var(--spacing-gutter), calc((100vw - 92rem) / 2 + var(--spacing-gutter)))" }}
         >
           {experience.map((x, i) => {
             const project = x.project ? getProject(x.project) : null;
             return (
-              <li key={x.id} className="exp-card group relative flex shrink-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-ink-2 lg:h-[min(48rem,calc(100svh-12rem))] lg:w-[min(38rem,46vw)]">
-                <div className="relative h-32 shrink-0 overflow-hidden border-b border-[var(--line)] bg-ink-3 px-6 py-3 lg:h-28">
+              <li key={x.id} className="exp-card group relative flex shrink-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-ink-2 pin:min-h-[min(44rem,calc(100svh-14rem))] pin:w-[min(40rem,46vw)]">
+                <div className="relative h-32 shrink-0 overflow-hidden border-b border-[var(--line)] bg-ink-3 px-6 py-3 pin:h-28 short:h-[4.5rem]">
                   <div className="absolute inset-0 opacity-50" style={{ backgroundImage: "radial-gradient(var(--line-strong) 1px, transparent 1px)", backgroundSize: "14px 14px" }} />
-                  <span className="absolute start-6 top-4 font-mono text-xs text-fg-faint" dir="ltr">{String(i + 1).padStart(2, "0")} / {String(experience.length).padStart(2, "0")}</span>
+                  <span className="absolute left-6 top-4 font-mono text-xs text-fg-faint">
+                    <bdi dir="ltr">{String(i + 1).padStart(2, "0")} / {String(experience.length).padStart(2, "0")}</bdi>
+                  </span>
                   {x.end === null ? (
-                    <span className="absolute end-5 top-4 flex items-center gap-2 rounded-full bg-amber/15 px-2.5 py-1 text-xs font-medium text-amber">
+                    <span className="absolute right-5 top-4 z-10 flex items-center gap-2 rounded-full bg-amber/15 px-2.5 py-1 text-xs font-medium text-amber">
                       <span className="size-1.5 animate-[pulse-dot_2s_infinite] rounded-full bg-amber" />
                       {dict.hero.currently}
                     </span>
                   ) : null}
-                  <div className="relative mx-auto h-full max-w-[16rem]">
+                  <div className="relative mx-auto h-full max-w-[14rem]">
                     <Visual id={x.id} />
                   </div>
                 </div>
-                <div className="flex flex-1 flex-col gap-3.5 p-6">
+                <div className="flex flex-1 flex-col gap-3.5 p-6 short:gap-3 short:p-5">
                   <p className="label text-amber">{formatRange(x.start, x.end, locale)}</p>
                   <div>
                     <h3 className="text-[clamp(1.3rem,1.9vw,1.7rem)] font-semibold leading-tight">{x.role[locale]}</h3>
@@ -121,7 +126,7 @@ export default function Experience({ locale, dict }: { locale: Locale; dict: Dic
                     <p className="mt-1 text-sm text-fg-faint">{x.place[locale]}</p>
                   </div>
                   <p className="text-fg/90 leading-relaxed">{x.summary[locale]}</p>
-                  <ul className="flex flex-col gap-1.5 text-[0.9rem] leading-relaxed text-fg-muted">
+                  <ul className="flex flex-col gap-1.5 text-[0.9rem] leading-relaxed text-fg-muted short:text-[0.85rem]">
                     {x.bullets[locale].map((b) => (
                       <li key={b} className="flex gap-3">
                         <span className="mt-[0.7em] h-px w-3 shrink-0 bg-amber" />
@@ -148,7 +153,7 @@ export default function Experience({ locale, dict }: { locale: Locale; dict: Dic
         </ol>
 
         {/* year ruler + progress (desktop) */}
-        <div className="container-x mt-8 hidden lg:block" aria-hidden="true">
+        <div className="container-x mt-8 hidden short:mt-5 pin:block" aria-hidden="true">
           <div className="relative h-10">
             <span className="absolute inset-x-0 top-0 h-px bg-[var(--line-strong)]" />
             <span ref={bar} className="absolute inset-x-0 top-0 h-px origin-left bg-amber rtl:origin-right" style={{ transform: "scaleX(0)" }} />

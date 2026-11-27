@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, reducedMotion, scrollToTarget, setLenis } from "@/lib/motion";
 
+let poppedAt = -Infinity;
+
 /** Lenis smooth scrolling, wired into GSAP's ticker so ScrollTrigger stays in sync. */
 export default function SmoothScroll() {
   const pathname = usePathname();
@@ -46,11 +48,25 @@ export default function SmoothScroll() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // Fresh page: start at the top (or at the hash), then let ScrollTrigger re-measure.
+  // Back/forward: the browser restores the previous position, so don't force the top.
   useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "auto";
+    const onPop = () => {
+      poppedAt = performance.now();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // New page (link, case-study button, curtain transition): start at the very top,
+  // or at the hash. Then let ScrollTrigger re-measure.
+  useEffect(() => {
+    const fromHistory = performance.now() - poppedAt < 1500;
     const hash = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-    if (hash) requestAnimationFrame(() => scrollToTarget(hash, true));
-    else scrollToTarget(0, true);
+    if (!fromHistory) {
+      if (hash) requestAnimationFrame(() => scrollToTarget(hash, true));
+      else scrollToTarget(0, true);
+    }
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 120);
     return () => window.clearTimeout(id);
   }, [pathname]);

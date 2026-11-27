@@ -1,7 +1,7 @@
 // Renders the Open Graph cards (1200×630) for every page in both languages with a real
 // browser, so Arabic shaping and the site fonts are exact. Output: public/og/*.png
 //
-// Usage: CHROME=/path/to/chrome node scripts/og.mjs
+// Usage: CHROME=/path/to/chrome node scripts/og.mjs   (ONLY=name-en,name-ar to render a subset)
 // Needs puppeteer-core (NODE_PATH may point to an existing install).
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync, mkdtempSync } from "node:fs";
@@ -77,16 +77,52 @@ function project(p, locale) {
   </body></html>`;
 }
 
+// "Other software projects": three real browser windows instead of a phone.
+const showcaseSrc = readFileSync(path.join(root, "src/content/showcase.ts"), "utf8");
+const pick = (re) => showcaseSrc.match(re);
+const sc = {
+  slug: pick(/slug: "([^"]+)",\s*name:/)[1],
+  name: { en: pick(/name: \{ en: "(Other[^"]+)", ar: "([^"]+)" \}/)[1], ar: pick(/name: \{ en: "Other[^"]+", ar: "([^"]+)" \}/)[1] },
+  kind: { en: pick(/kind: \{ en: "(Freelance[^"]+)", ar: "([^"]+)" \}/)[1], ar: pick(/kind: \{ en: "Freelance[^"]+", ar: "([^"]+)" \}/)[1] },
+  tagline: { en: pick(/tagline: \{\s*en: "([^"]+)",\s*ar: "([^"]+)",/)[1], ar: pick(/tagline: \{\s*en: "[^"]+",\s*ar: "([^"]+)",/)[1] },
+};
+function showcaseCard(locale) {
+  const rtl = locale === "ar";
+  const side = rtl ? "left" : "right";
+  const win = (id, host, x, y, r, s, z) => `<div class="win" style="${side}:${x}px;top:${y}px;transform:rotate(${rtl ? -r : r}deg) scale(${s});z-index:${z}"><div class="bar"><i></i><i></i><i></i><span>${host}</span></div><img src="images/web/${id}.webp"></div>`;
+  return `<!doctype html><html lang="${locale}" dir="${rtl ? "rtl" : "ltr"}"><head><base href="${base}">${fonts}<style>${css(rtl)}
+  .text{width:560px}
+  h1{font-size:${rtl ? 96 : 100}px}
+  .glow{background:radial-gradient(50% 60% at ${rtl ? "25%" : "75%"} 55%,rgba(255,106,31,.22),transparent 70%)}
+  .win{position:absolute;width:470px;border-radius:14px;overflow:hidden;background:#161513;box-shadow:0 50px 90px -30px #000,inset 0 0 0 1px rgba(255,255,255,.09);transform-origin:50% 60%}
+  .bar{height:26px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#1d1c19;direction:ltr}
+  .bar i{width:8px;height:8px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+  .bar span{margin:0 auto;font:500 11px 'JetBrains Mono',monospace;color:#aaa293;background:rgba(255,255,255,.06);padding:2px 10px;border-radius:5px}
+  .win img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+  .url{font-family:${rtl ? "'IBM Plex Sans Arabic'" : "'JetBrains Mono',monospace"};direction:${rtl ? "rtl" : "ltr"}}
+  </style></head><body><div class="grid"></div><div class="glow"></div>
+  <div class="text"><div class="label"><i></i>${sc.kind[locale]}</div><h1>${sc.name[locale]}</h1><p>${sc.tagline[locale]}</p></div>
+  <div class="url">${rtl ? "دراسة حالة · يوسف سيد" : "Case study · Yousef Sayed"}</div>
+  ${win("matn", "official-matn.vercel.app", 175, 64, -6.5, 0.86, 1)}
+  ${win("sh-amr-ahmed", "sh-amr-ahmed.vercel.app", 20, 40, 5.5, 0.86, 2)}
+  ${win("tohfa", "tohfa-shop.vercel.app", 80, 250, -2.2, 1, 3)}
+  </body></html>`;
+}
+
+const only = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
+
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true, args: ["--allow-file-access-from-files"] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
 const jobs = [];
 for (const locale of ["en", "ar"]) {
   jobs.push([`home-${locale}`, home(locale)]);
+  jobs.push([`${sc.slug}-${locale}`, showcaseCard(locale)]);
   for (const p of projects) jobs.push([`${p.slug}-${locale}`, project(p, locale)]);
 }
 const tmp = mkdtempSync(path.join(os.tmpdir(), "og-"));
 for (const [name, html] of jobs) {
+  if (only && !only.has(name)) continue;
   const file = path.join(tmp, `${name}.html`);
   writeFileSync(file, html);
   await page.goto(pathToFileURL(file).href, { waitUntil: "networkidle0" });

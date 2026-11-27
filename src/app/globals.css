@@ -66,6 +66,16 @@
   --line-paper: rgb(21 19 15 / 0.12);
   --header-h: 4.5rem;
   color-scheme: dark;
+  /* How far glyph ink reaches past a tight line box (0.86–0.92), measured in the
+     browser: Inter Tight / Instrument Serif descenders (g, y, p, comma) and the
+     italic overhang. Reveal masks clip at these offsets, never at the line box. */
+  --ink-top: 0.16em;
+  --ink-bottom: 0.26em;
+  --ink-x: 0.14em;
+  --dir: 1;
+}
+html[dir="rtl"] {
+  --dir: -1;
 }
 
 /* Arabic: same roles, Arabic faces */
@@ -73,7 +83,18 @@ html[lang="ar"] {
   --font-display: var(--font-plex-ar), var(--font-inter-tight), system-ui, sans-serif;
   --font-sans: var(--font-plex-ar), var(--font-inter-tight), system-ui, sans-serif;
   --font-accent: var(--font-amiri), var(--font-plex-ar), serif;
+  /* Amiri marks sit far outside the line: tanween/shadda above, kasra below */
+  --ink-top: 0.32em;
+  --ink-bottom: 0.44em;
 }
+
+/* Layout variants used by the Experience rail.
+   pin: wide AND tall enough for the pinned horizontal rail (with motion allowed).
+   unpinned-lg: a wide screen that falls back to the grid.
+   short: wide but short screens, where the rail cards get compact. */
+@custom-variant pin (@media (min-width: 64rem) and (min-height: 47.5rem) and (prefers-reduced-motion: no-preference));
+@custom-variant unpinned-lg (@media (min-width: 64rem) and ((max-height: 47.49rem) or (prefers-reduced-motion: reduce)));
+@custom-variant short (@media (min-width: 64rem) and (max-height: 54rem));
 
 /* ───────────────────────── Base ───────────────────────── */
 
@@ -202,21 +223,27 @@ html[lang="ar"] {
     letter-spacing: 0;
   }
 
-  /* reveal masks used by the Animator (start hidden only when JS runs) */
+  /* Reveal masks used by the Animator (start hidden only when JS runs).
+     The mask is a clip-path that reaches past the line box by the font's measured
+     ink overflow, so descenders, diacritics and italic overhangs are never cut and
+     the line box (and line-height) stays exactly as designed. Text starts below
+     that extended window, so it is still fully hidden before the reveal. */
   .js [data-reveal="lines"] .line-inner,
   .js [data-reveal="words"] .word-inner {
-    transform: translateY(105%);
+    transform: translateY(calc(100% + var(--ink-top) + var(--ink-bottom)));
   }
   .js [data-reveal="fade"],
   .js [data-reveal="up"] {
     opacity: 0;
   }
   .line-mask,
-  .word-mask {
+  .word-mask,
+  .ink-mask {
+    clip-path: inset(calc(-1 * var(--ink-top)) calc(-1 * var(--ink-x)) calc(-1 * var(--ink-bottom)));
+  }
+  .line-mask {
     display: block;
-    overflow: hidden;
-    padding-block: 0.06em;
-    margin-block: -0.06em;
+    padding-block: 0.03em;
   }
   .word-mask {
     display: inline-block;
@@ -303,6 +330,28 @@ html[lang="ar"] {
     font-size: 0.86rem;
     line-height: 1.2;
     white-space: nowrap;
+  }
+
+  /* Layered browser windows (BrowserStack): resting tilt, lift on hover/focus */
+  .bwin {
+    rotate: calc(var(--r) * var(--dir));
+    scale: var(--s);
+    transform-origin: 50% 60%;
+    transition:
+      rotate 0.8s var(--ease-out-expo),
+      scale 0.8s var(--ease-out-expo),
+      translate 0.8s var(--ease-out-expo),
+      filter 0.5s ease;
+  }
+  .bwin:hover,
+  .bwin:focus-visible {
+    z-index: 10 !important;
+    rotate: calc(var(--r) * var(--dir) * 0.25);
+    scale: calc(var(--s) + 0.05);
+    translate: 0 -3%;
+  }
+  .bstack:has(.bwin:hover, .bwin:focus-visible) .bwin:not(:hover, :focus-visible) {
+    filter: brightness(0.6) saturate(0.85);
   }
 
   .link-underline {

@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import SectionHeader from "./SectionHeader";
 import Phone from "@/components/ui/Phone";
-import { Icon } from "@/components/ui/Icon";
+import { Brand, Icon } from "@/components/ui/Icon";
 import { archive, projects } from "@/content/projects";
+import { showcase, sites } from "@/content/showcase";
+import BrowserStack from "@/components/ui/BrowserStack";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { formatRange } from "@/i18n/format";
@@ -59,7 +61,60 @@ export default function Work({ locale, dict }: { locale: Locale; dict: Dictionar
       <div className="container-x relative">
         <SectionHeader id="work-title" index={dict.work.index} label={dict.work.label} title={dict.work.title} intro={dict.work.intro} />
 
-        <div className="mt-16 grid gap-16 lg:mt-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        {/* 01 — the grouped freelance web projects: one entry, shown first */}
+        <article className="work-featured mt-16 grid items-center gap-12 border-t border-[var(--line)] pt-12 lg:mt-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:py-24" aria-labelledby="work-showcase-title">
+          <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-faint">
+              <span className="font-mono text-amber" dir="ltr">01</span>
+              <span className="h-px w-8 bg-[var(--line-strong)]" />
+              <span>{showcase.kind[locale]}</span>
+              <span className="chip border-amber/40 text-xs text-amber">{dict.showcase.badge}</span>
+            </div>
+            <a href={`/${locale}/work/${showcase.slug}`} className="group block" data-cursor={dict.work.view} data-transition-label={showcase.name[locale]}>
+              <h3 id="work-showcase-title" className="work-title font-display text-[clamp(2.3rem,5.4vw,5.2rem)] font-semibold leading-[0.95] tracking-[-0.035em] transition-colors duration-500 group-hover:text-amber rtl:leading-[1.15] rtl:tracking-normal">
+                {showcase.name[locale]}
+              </h3>
+            </a>
+            <p className="max-w-xl text-[length:var(--text-lead)] text-fg-muted text-pretty">{showcase.tagline[locale]}</p>
+            <ul className="flex flex-col divide-y divide-[var(--line)] border-y border-[var(--line)]">
+              {sites.map((site) => (
+                <li key={site.id} className="flex items-center justify-between gap-4 py-3">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: site.accent }} />
+                    <span className="truncate font-medium text-fg">{site.name[locale]}</span>
+                    <span className="hidden truncate text-sm text-fg-faint sm:inline">{site.kind[locale]}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5 text-fg-faint" dir="ltr">
+                    {site.stack.includes("TypeScript") ? <Brand name="typescript" size={13} /> : <Brand name="javascript" size={13} />}
+                    <Brand name="react" size={13} />
+                    {site.stack.includes("Supabase") ? <Brand name="supabase" size={13} /> : <Brand name="youtube" size={13} />}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <span className="label text-fg-faint">{formatRange(showcase.start, showcase.end, locale)}</span>
+              <ul className="flex flex-wrap gap-1.5" dir="ltr">
+                {["React", "TypeScript", "JavaScript", "Supabase", "Tailwind CSS"].map((t) => (
+                  <li key={t} className="chip text-xs text-fg-muted">{t}</li>
+                ))}
+              </ul>
+            </div>
+            <a href={`/${locale}/work/${showcase.slug}`} className="btn btn-primary self-start" data-magnetic data-transition-label={showcase.name[locale]}>
+              {dict.showcase.cta}
+              <Icon name="arrow" size={18} />
+            </a>
+          </div>
+          <div className="order-first min-w-0 lg:order-none">
+            <BrowserStack locale={locale} visitLabel={dict.showcase.visit} externalLabel={dict.a11y.external} />
+            <p className="mt-8 flex items-center justify-center gap-2 text-center text-sm text-fg-faint">
+              <Icon name="browser" size={16} />
+              {dict.showcase.hint}
+            </p>
+          </div>
+        </article>
+
+        <div className="mt-8 grid gap-16 lg:mt-0 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
           <ol className="flex min-w-0 flex-col">
             {projects.map((p, i) => {
               const on = i === active;
@@ -68,7 +123,7 @@ export default function Work({ locale, dict }: { locale: Locale; dict: Dictionar
                   <div className="flex flex-col gap-6">
                     <div className="flex items-center gap-4 text-sm text-fg-faint">
                       <span className={`font-mono transition-colors ${on ? "text-amber" : ""}`} dir="ltr">
-                        {String(i + 1).padStart(2, "0")}
+                        {String(i + 2).padStart(2, "0")}
                       </span>
                       <span className="h-px w-8 bg-[var(--line-strong)]" />
                       <span>{p.kind[locale]}</span>
@@ -122,11 +177,11 @@ export default function Work({ locale, dict }: { locale: Locale; dict: Dictionar
                   <Image src={current.icon.src} alt="" width={current.icon.w} height={current.icon.h} sizes="5rem" className={current.icon.wide ? "h-full w-auto max-w-none object-cover" : "size-full object-cover"} />
                 </div>
                 <div className="absolute -bottom-14 inset-x-0 flex items-center justify-between font-mono text-xs text-fg-faint" dir="ltr">
-                  <span className="text-amber">{String(active + 1).padStart(2, "0")}</span>
+                  <span className="text-amber">{String(active + 2).padStart(2, "0")}</span>
                   <span className="mx-3 h-px flex-1 bg-[var(--line-strong)]">
-                    <span className="block h-px bg-amber transition-[width] duration-700" style={{ width: `${((active + 1) / projects.length) * 100}%` }} />
+                    <span className="block h-px bg-amber transition-[width] duration-700" style={{ width: `${((active + 2) / (projects.length + 1)) * 100}%` }} />
                   </span>
-                  <span>{String(projects.length).padStart(2, "0")}</span>
+                  <span>{String(projects.length + 1).padStart(2, "0")}</span>
                 </div>
               </div>
             </div>

@@ -89,24 +89,26 @@ export default function Cursor() {
   }, []);
 
   return (
-    <div ref={root} className="cursor pointer-events-none fixed inset-0 z-[100] opacity-0 mix-blend-difference" aria-hidden="true">
-      {/* physical coordinates on purpose: pointer positions are always left/top based */}
+    <div ref={root} dir="ltr" className="cursor pointer-events-none fixed inset-0 z-[100] opacity-0 mix-blend-difference" aria-hidden="true">
+      {/* Physical coordinates on purpose: pointer positions are always left/top based.
+          dir="ltr" + explicit left/top keep the centring margins working in RTL pages,
+          where an auto-positioned box would otherwise anchor to its right edge. */}
       <div ref={ring} className="cursor-ring absolute top-0" style={{ left: 0 }}>
         <div className="cursor-ring-inner">
           <span className="cursor-tick t" />
           <span className="cursor-tick r" />
           <span className="cursor-tick b" />
           <span className="cursor-tick l" />
-          <span ref={label} className="cursor-label" />
+          <span ref={label} className="cursor-label" dir="auto" />
         </div>
       </div>
       <div ref={dot} className="absolute top-0" style={{ left: 0 }}>
         <div className="cursor-dot" />
       </div>
       <style>{`
-        .cursor-ring-inner{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid #fff;border-radius:50%;
+        .cursor-ring-inner{position:absolute;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid #fff;border-radius:50%;
           transition:width .45s var(--ease-out-expo),height .45s var(--ease-out-expo),margin .45s var(--ease-out-expo),background-color .3s,border-color .3s;display:grid;place-items:center}
-        .cursor-dot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;transition:transform .3s}
+        .cursor-dot{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;transition:transform .3s}
         .cursor-tick{position:absolute;background:#fff;transition:opacity .3s}
         .cursor-tick.t,.cursor-tick.b{width:1px;height:7px;left:50%}
         .cursor-tick.t{top:-8px}.cursor-tick.b{bottom:-8px}

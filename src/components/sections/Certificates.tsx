@@ -28,6 +28,8 @@ function IssuerMark({ mark }: { mark: Certificate["issuerMark"] }) {
       return <span className={`${base} font-mono text-[10px] font-bold`}>CLS</span>;
     case "blackhorse":
       return <span className={`${base} font-mono text-[10px] font-bold`}>BH</span>;
+    case "techexpo":
+      return <span className={`${base} font-mono text-[10px] font-bold`}>TX</span>;
   }
 }
 
@@ -46,7 +48,7 @@ export default function Certificates({ locale, dict }: { locale: Locale; dict: D
 
   const list = useMemo(() => (filter === "all" ? certificates : certificates.filter((c) => c.category === filter)), [filter]);
   const counts = useMemo(() => {
-    const m: Record<Filter, number> = { all: certificates.length, internship: 0, course: 0, recognition: 0 };
+    const m: Record<Filter, number> = { all: certificates.length, internship: 0, course: 0, recognition: 0, event: 0 };
     certificates.forEach((c) => m[c.category]++);
     return m;
   }, []);
@@ -101,7 +103,7 @@ export default function Certificates({ locale, dict }: { locale: Locale; dict: D
     panel: (
       <div className="mt-6 flex flex-col gap-6">
         <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 text-sm">
-          <dt className="text-fg-faint">{dict.lightbox.issued}</dt>
+          <dt className="text-fg-faint">{c.dateSource === "posted" ? dict.lightbox.posted : dict.lightbox.issued}</dt>
           <dd>{dateOf(c, locale)}</dd>
           <dt className="text-fg-faint">{dict.lightbox.issuer}</dt>
           <dd><bdi>{c.issuer[locale]}</bdi></dd>
@@ -219,7 +221,10 @@ export default function Certificates({ locale, dict }: { locale: Locale; dict: D
                       <IssuerMark mark={c.issuerMark} />
                       <div className="min-w-0">
                         <p className="truncate text-sm text-on-paper-muted"><bdi>{c.issuer[locale]}</bdi></p>
-                        <p className="label text-on-paper-muted/80">{dateOf(c, locale)}</p>
+                        <p className="label text-on-paper-muted/80">
+                          {c.dateSource === "posted" ? `${dict.lightbox.postedShort} ` : ""}
+                          {dateOf(c, locale)}
+                        </p>
                       </div>
                     </div>
                     <h3 className="text-lg font-semibold leading-snug">{c.title[locale]}</h3>

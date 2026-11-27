@@ -1,26 +1,415 @@
 @import "tailwindcss";
 
+/* ───────────────────────── Design tokens ─────────────────────────
+   One identity for both languages. Arabic swaps the font roles and
+   removes letter-spacing (it breaks Arabic joining), nothing else.  */
+
+@theme {
+  /* colour */
+  --color-ink: #0c0b0a;
+  --color-ink-2: #121110;
+  --color-ink-3: #1a1916;
+  --color-ink-4: #24221e;
+  --color-paper: #eee9e0;
+  --color-paper-2: #e4ddd0;
+  --color-paper-3: #d8d0c1;
+  --color-fg: #f2ede4;
+  --color-fg-muted: #aaa293;
+  --color-fg-faint: #716a5f;
+  --color-on-paper: #15130f;
+  --color-on-paper-muted: #5f594f;
+  --color-amber: #ff6a1f;
+  --color-amber-2: #ff9a52;
+  --color-amber-deep: #c2410c;
+  --color-ok: #46c98a;
+  --color-err: #ff5b4f;
+
+  /* type roles (swapped per locale on <html>) */
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* fluid type scale */
+  --text-hero: clamp(3.6rem, 10.5vw, 10.5rem);
+  --text-display: clamp(2.7rem, 7vw, 7.25rem);
+  --text-h2: clamp(2rem, 4.2vw, 4rem);
+  --text-h3: clamp(1.35rem, 2vw, 1.85rem);
+  --text-lead: clamp(1.08rem, 1.35vw, 1.32rem);
+  --text-label: 0.72rem;
+
+  /* spacing rhythm */
+  --spacing-gutter: clamp(1rem, 4vw, 3.5rem);
+  --spacing-section: clamp(6rem, 13vw, 12rem);
+
+  /* radius, shadow */
+  --radius-card: 1.5rem;
+  --radius-pill: 999px;
+  --shadow-plate: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 40px 80px -40px rgb(0 0 0 / 0.55), 0 12px 30px -12px rgb(0 0 0 / 0.35);
+
+  /* motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --duration-fast: 0.35s;
+  --duration-base: 0.7s;
+  --duration-slow: 1.2s;
+
+  /* breakpoints */
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 112rem;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --line: rgb(240 232 218 / 0.09);
+  --line-strong: rgb(240 232 218 / 0.18);
+  --line-paper: rgb(21 19 15 / 0.12);
+  --header-h: 4.5rem;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Arabic: same roles, Arabic faces */
+html[lang="ar"] {
+  --font-display: var(--font-plex-ar), var(--font-inter-tight), system-ui, sans-serif;
+  --font-sans: var(--font-plex-ar), var(--font-inter-tight), system-ui, sans-serif;
+  --font-accent: var(--font-amiri), var(--font-plex-ar), serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ───────────────────────── Base ───────────────────────── */
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  html[lang="ar"] body {
+    line-height: 1.85;
+  }
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+  /* Latin snippets inside Arabic copy keep their own direction */
+  bdi,
+  .ltr {
+    unicode-bidi: isolate;
+  }
+  .ltr {
+    direction: ltr;
+  }
+  [hidden] {
+    display: none !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ───────────────────────── Utilities ───────────────────────── */
+
+@utility container-x {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  html[lang="ar"] & {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility hairline {
+  border-color: var(--line);
+}
+
+@utility on-paper {
+  background: var(--color-paper);
+  color: var(--color-on-paper);
+  --line: var(--line-paper);
+  --line-strong: rgb(21 19 15 / 0.24);
+  color-scheme: light;
+}
+
+/* grain: one tiny SVG noise tile for the whole page */
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+  }
+}
+
+/* ───────────────────────── Components ───────────────────────── */
+
+@layer components {
+  .section-title {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    font-weight: 650;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+  html[lang="ar"] .section-title {
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: 0;
+  }
+  .accent {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  html[lang="ar"] .accent {
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  /* reveal masks used by the Animator (start hidden only when JS runs) */
+  .js [data-reveal="lines"] .line-inner,
+  .js [data-reveal="words"] .word-inner {
+    transform: translateY(105%);
+  }
+  .js [data-reveal="fade"],
+  .js [data-reveal="up"] {
+    opacity: 0;
+  }
+  .line-mask,
+  .word-mask {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.06em;
+    margin-block: -0.06em;
+  }
+  .word-mask {
+    display: inline-block;
+    vertical-align: top;
+  }
+  .line-inner,
+  .word-inner {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    height: 3.25rem;
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.98rem;
+    white-space: nowrap;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color var(--duration-fast) var(--ease-out-expo), border-color var(--duration-fast);
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  html[dir="rtl"] .btn::before {
+    transform-origin: left;
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  html[dir="rtl"] .btn:hover::before,
+  html[dir="rtl"] .btn:focus-visible::before {
+    transform-origin: right;
+  }
+  .btn-primary {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+  .btn-primary::before {
+    background: var(--color-fg);
+  }
+  .btn-ghost {
+    border: 1px solid var(--line-strong);
+    color: inherit;
+  }
+  .btn-ghost::before {
+    background: var(--color-fg);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    color: var(--color-ink);
+    border-color: var(--color-fg);
+  }
+  .on-paper .btn-ghost::before {
+    background: var(--color-on-paper);
+  }
+  .on-paper .btn-ghost:hover,
+  .on-paper .btn-ghost:focus-visible {
+    color: var(--color-paper);
+    border-color: var(--color-on-paper);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: 0.86rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  html[dir="rtl"] .link-underline {
+    background-position: 0% 100%;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+    background-position: 0% 100%;
+  }
+  html[dir="rtl"] .link-underline:hover,
+  html[dir="rtl"] .link-underline:focus-visible {
+    background-position: 100% 100%;
+  }
+}
+
+/* Directional icons flip in RTL; brand marks never do. */
+html[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* custom cursor (fine pointers only, added by Cursor.tsx) */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button,
+html.has-cursor [role="button"],
+html.has-cursor label {
+  cursor: none;
+}
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select {
+  cursor: text;
+}
+
+/* scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-4) var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal="lines"] .line-inner,
+  .js [data-reveal="words"] .word-inner {
+    transform: none;
+  }
+  .js [data-reveal="fade"],
+  .js [data-reveal="up"] {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
 }
